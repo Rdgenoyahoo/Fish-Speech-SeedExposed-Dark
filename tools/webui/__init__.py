@@ -6,11 +6,11 @@ from fish_speech.i18n import i18n
 from tools.webui.variables import HEADER_MD, TEXTBOX_PLACEHOLDER
 
 
-def build_app(inference_fct: Callable, theme: str = "light") -> gr.Blocks:
+def build_app(inference_fct: Callable, theme: str = "dark") -> gr.Blocks:
     with gr.Blocks(theme=gr.themes.Base()) as app:
         gr.Markdown(HEADER_MD)
 
-        # Use light theme by default
+        # Use dark theme by default
         app.load(
             None,
             None,
@@ -126,6 +126,14 @@ def build_app(inference_fct: Callable, theme: str = "light") -> gr.Blocks:
                     )
 
                 with gr.Row():
+                    used_seed = gr.Number(
+                        label="Seed Used",
+                        info="Enter this number in Seed to reuse this generation seed",
+                        precision=0,
+                        interactive=False,
+                    )
+
+                with gr.Row():
                     with gr.Column(scale=3):
                         generate = gr.Button(
                             value="\U0001f3a7 " + i18n("Generate"),
@@ -148,7 +156,7 @@ def build_app(inference_fct: Callable, theme: str = "light") -> gr.Blocks:
                 seed,
                 use_memory_cache,
             ],
-            [audio, error],
+            [audio, error, used_seed],
             concurrency_limit=1,
         )
 

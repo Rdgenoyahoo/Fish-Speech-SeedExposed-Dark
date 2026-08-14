@@ -1,4 +1,5 @@
 import html
+import secrets
 from functools import partial
 from typing import Any, Callable
 
@@ -30,6 +31,8 @@ def inference_wrapper(
     else:
         references = []
 
+    used_seed = int(seed) if seed else secrets.randbelow(2147483646) + 1
+
     req = ServeTTSRequest(
         text=text,
         reference_id=reference_id if reference_id else None,
@@ -39,20 +42,20 @@ def inference_wrapper(
         top_p=top_p,
         repetition_penalty=repetition_penalty,
         temperature=temperature,
-        seed=int(seed) if seed else None,
+        seed=used_seed,
         use_memory_cache=use_memory_cache,
     )
 
     for result in engine.inference(req):
         match result.code:
             case "final":
-                return result.audio, None
+                return result.audio, None, used_seed
             case "error":
-                return None, build_html_error_message(i18n(result.error))
+                return None, build_html_error_message(i18n(result.error)), used_seed
             case _:
                 pass
 
-    return None, i18n("No audio generated")
+    return None, i18n("No audio generated"), used_seed
 
 
 def get_reference_audio(reference_audio: str, reference_text: str) -> list:
